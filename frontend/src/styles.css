@@ -324,7 +324,44 @@ textarea:focus {
 }
 
 .borrow-row {
-  grid-template-columns: minmax(160px, 1.6fr) minmax(80px, 0.7fr) minmax(95px, 0.8fr) minmax(90px, 0.7fr) minmax(76px, 0.6fr);
+  grid-template-columns: minmax(160px, 1.6fr) minmax(80px, 0.7fr) minmax(90px, 0.8fr) minmax(95px, 0.8fr) minmax(90px, 0.7fr) minmax(76px, 0.6fr);
+}
+
+.borrow-filter-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.filter-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.filter-check input {
+  width: auto;
+  cursor: pointer;
+}
+
+.filter-select {
+  width: auto;
+  min-width: 140px;
+}
+
+.filter-count {
+  margin-left: auto;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .status {

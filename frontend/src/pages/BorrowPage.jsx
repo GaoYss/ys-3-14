@@ -1,5 +1,5 @@
 import { CheckCircle2, Handshake, Save } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 
 import { api } from '../api/client.js'
 import { borrowStatuses } from '../api/options.js'
@@ -21,6 +21,27 @@ const initialForm = {
 export function BorrowPage({ licenses, borrowRecords, reload, notify }) {
   const [form, setForm] = useState(initialForm)
   const [saving, setSaving] = useState(false)
+  const [filters, setFilters] = useState({ onlyOverdue: false, onlyUnreturned: false, department: '' })
+
+  const departments = useMemo(() => {
+    const deptSet = new Set(borrowRecords.map((r) => r.borrower_department).filter(Boolean))
+    return Array.from(deptSet).sort()
+  }, [borrowRecords])
+
+  const filteredRecords = useMemo(() => {
+    return borrowRecords.filter((record) => {
+      if (filters.onlyOverdue && record.computed_status !== 'overdue') {
+        return false
+      }
+      if (filters.onlyUnreturned && record.computed_status === 'returned') {
+        return false
+      }
+      if (filters.department && record.borrower_department !== filters.department) {
+        return false
+      }
+      return true
+    })
+  }, [borrowRecords, filters])
 
   const setField = (field, value) => setForm((current) => ({ ...current, [field]: value }))
 
@@ -119,22 +140,55 @@ export function BorrowPage({ licenses, borrowRecords, reload, notify }) {
         </form>
 
         <div className="panel table-panel">
-          {borrowRecords.length ? (
+          <div className="borrow-filter-toolbar">
+            <label className="filter-check">
+              <input
+                type="checkbox"
+                checked={filters.onlyOverdue}
+                onChange={(event) => setFilters((current) => ({ ...current, onlyOverdue: event.target.checked }))}
+              />
+              <span>只看逾期</span>
+            </label>
+            <label className="filter-check">
+              <input
+                type="checkbox"
+                checked={filters.onlyUnreturned}
+                onChange={(event) => setFilters((current) => ({ ...current, onlyUnreturned: event.target.checked }))}
+              />
+              <span>只看未还</span>
+            </label>
+            <select
+              className="filter-select"
+              value={filters.department}
+              onChange={(event) => setFilters((current) => ({ ...current, department: event.target.value }))}
+            >
+              <option value="">全部部门</option>
+              {departments.map((dept) => (
+                <option key={dept} value={dept}>
+                  {dept}
+                </option>
+              ))}
+            </select>
+            <span className="filter-count">共 {filteredRecords.length} 条</span>
+          </div>
+          {filteredRecords.length ? (
             <div className="data-table">
               <div className="table-head borrow-row">
                 <span>证照</span>
                 <span>借用人</span>
+                <span>借用部门</span>
                 <span>预计归还</span>
                 <span>状态</span>
                 <span>操作</span>
               </div>
-              {borrowRecords.map((record) => (
+              {filteredRecords.map((record) => (
                 <div className="table-row borrow-row" key={record.id}>
                   <div>
                     <strong>{record.license_name}</strong>
                     <span>{record.purpose}</span>
                   </div>
                   <span>{record.borrower}</span>
+                  <span>{record.borrower_department}</span>
                   <span>{record.expected_return_date}</span>
                   <StatusBadge status={record.computed_status} />
                   {record.computed_status === 'returned' ? (
